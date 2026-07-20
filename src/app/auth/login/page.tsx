@@ -1,3 +1,4 @@
+"use client";
 import AuthCard from "@/src/components/auth/AuthCard";
 import AuthInput from "@/src/components/auth/AuthInput";
 import PasswordInput from "@/src/components/auth/PasswordInput";
@@ -7,7 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAuthContext } from "../../lib/auth-context/AuthContextProvider";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import apiclient from "../../lib/api-clients";
 import { toast } from "react-toastify";
 
@@ -22,7 +23,6 @@ const Login = () => {
 
   const { user, updateUserState } = useAuthContext();
   const router = useRouter();
-
 
   const onSubmit = async (data: ISignInForm) => {
     setLoading(true);
@@ -99,7 +99,7 @@ const Login = () => {
 
         <button
           type="submit"
-          className="w-full h-12 rounded-xl bg-violet-600 text-white font-semibold hover:bg-violet-700 transition"
+          className="w-full h-12 rounded-md bg-violet-600 text-white font-semibold hover:bg-violet-700 transition"
           disabled={!!loading}
         >
           {loading ? "loading..." : "Log In"}

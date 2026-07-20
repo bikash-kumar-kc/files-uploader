@@ -39,16 +39,16 @@ const AuthCard = ({ title, subtitle, children }: IAuthType) => {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="w-full max-w-md rounded-3xl border border-neutral-800 bg-neutral-900 shadow-2xl p-8"
+        className="w-full max-w-md rounded-md border border-neutral-800 bg-neutral-900 shadow-2xl p-8"
       >
-        <motion.div
+        {/* <motion.div
           variants={itemVariants}
           className="flex justify-center mb-6"
         >
           <div className="w-16 h-16 rounded-full bg-violet-600 flex items-center justify-center">
             <Library className="text-white" size={30} />
           </div>
-        </motion.div>
+        </motion.div> */}
 
         <motion.div variants={itemVariants} className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white">{title}</h1>

@@ -1,10 +1,11 @@
+"use client";
 import AuthCard from "@/src/components/auth/AuthCard";
 import AuthInput from "@/src/components/auth/AuthInput";
 import PasswordInput from "@/src/components/auth/PasswordInput";
 import { SignUpForm } from "@/src/types/AuthTypes";
 import { Mail, User } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAuthContext } from "../../lib/auth-context/AuthContextProvider";
@@ -106,7 +107,7 @@ const SignUp = () => {
 
         <button
           type="submit"
-          className="w-full h-12 rounded-xl bg-violet-600 text-white font-semibold hover:bg-violet-700 transition"
+          className="w-full h-12 rounded-md bg-violet-600 text-white font-semibold hover:bg-violet-700 transition"
           disabled={loading}
         >
           {loading ? "Creating account..." : "Create Account"}

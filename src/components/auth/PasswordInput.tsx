@@ -16,7 +16,7 @@ const PasswordInput = ({
         {label}
       </label>
 
-      <div className="h-12 rounded-xl border border-neutral-700 bg-[#171717] flex items-center gap-3 px-4 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20 transition">
+      <div className="h-12 rounded-md border border-neutral-700 bg-[#171717] flex items-center gap-3 px-4 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20 transition">
         <Lock size={18} className="text-neutral-400" />
 
         <input
