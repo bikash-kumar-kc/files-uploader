@@ -1,23 +1,58 @@
 import AuthCard from "@/src/components/auth/AuthCard";
 import AuthInput from "@/src/components/auth/AuthInput";
 import PasswordInput from "@/src/components/auth/PasswordInput";
+import { SignUpForm } from "@/src/types/AuthTypes";
 import { Mail, User } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useAuthContext } from "../../lib/auth-context/AuthContextProvider";
+import { toast } from "react-toastify";
+import apiclient from "../../lib/api-clients";
 
 const SignUp = () => {
+  const { user } = useAuthContext();
+  const router = useRouter();
+
+  const [loading, setLoading] = useState<boolean>(false);
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors },
-  } = useForm();
+  } = useForm<SignUpForm>();
 
   const password = watch("password");
 
-  const onSubmit = (data) => {
-    console.log(data);
+  const onSubmit = async (data: SignUpForm) => {
+    setLoading(true);
+    try {
+      const response = await apiclient.register({
+        email: data.email,
+        password: data.password,
+      });
+
+      if (response.id) {
+        void router.push("/auth/login");
+        toast.success("Account Created successfully !");
+      }
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.error("Failed to logged In ! Try Again.");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    if (user.id && user.isLoggedIn) {
+      router.push("/");
+    }
+  }, [user, router]);
 
   return (
     <AuthCard
@@ -72,8 +107,9 @@ const SignUp = () => {
         <button
           type="submit"
           className="w-full h-12 rounded-xl bg-violet-600 text-white font-semibold hover:bg-violet-700 transition"
+          disabled={loading}
         >
-          Create Account
+          {loading ? "Creating account..." : "Create Account"}
         </button>
 
         <p className="text-center text-sm text-neutral-400">
