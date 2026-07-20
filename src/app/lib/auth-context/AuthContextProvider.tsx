@@ -17,6 +17,7 @@ interface AuthContextValue {
   updateUserState: (user: IUserAuthType) => void;
   clearUserState: () => void;
   error: string;
+  loading: boolean;
 }
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -26,6 +27,8 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     email: "",
     isLoggedIn: false,
   });
+
+  const [loading, setLoading] = useState(false);
 
   const [error, setError] = useState<string>("");
 
@@ -75,6 +78,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     updateUserState: handleUpdateUserState,
     clearUserState: clearState,
     error,
+    loading,
   };
 
   useEffect(() => {
@@ -101,5 +105,6 @@ export const useAuthContext = () => {
     updateUserState: context.updateUserState,
     clearUserState: context.clearUserState,
     error: context.error,
+    loading: context.loading,
   };
 };
