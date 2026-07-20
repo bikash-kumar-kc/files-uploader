@@ -1,3 +1,4 @@
+import Cookies from "js-cookie";
 import { headers } from "next/headers";
 
 type IMethodType = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -10,6 +11,11 @@ type IFetchOptions = {
 interface IAuthData {
   email: string;
   password: string;
+}
+
+interface IUserType {
+  id: string;
+  email: string;
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -41,7 +47,7 @@ class ApiClient {
     return await response.json();
   }
 
-  async register(data: IAuthData, endpoint = "auth/register") {
+  async register(data: IAuthData, endpoint = "auths/register") {
     const { email, password } = data;
     if (!email || !email?.trim() || !password || !password?.trim()) {
       throw new Error("Email or Password is missing");
@@ -63,9 +69,9 @@ class ApiClient {
     return {
       id: response.id,
     };
-  };
+  }
 
-  async login(data: IAuthData, endpoint = "auth/login") {
+  async login(data: IAuthData, endpoint = "auths/login") {
     const { password, email } = data;
     if (!password?.trim() || !email?.trim()) {
       throw new Error("Password or Email is required!");
@@ -91,7 +97,30 @@ class ApiClient {
     return {
       accessToken: response.accessToken,
     };
-  };
+  }
+
+  async getCurrentUser(endpoint = "users") {
+    const accessToken = Cookies.get("accesstoken");
+    if (!accessToken) {
+      throw new Error("Failed to AccessToken");
+    }
+
+    const options = {
+      method: "GET" as IMethodType,
+      headers: {
+        Authorization: `Bearer ${accessToken?.trim()}`,
+      },
+    };
+    const response = await this.fetch<IUserType>(endpoint, options);
+    if (!response) {
+      throw new Error("Failed to get Current User");
+    }
+
+    return {
+      id: response,
+      email: response,
+    };
+  }
 }
 
 const apiclient = new ApiClient();
