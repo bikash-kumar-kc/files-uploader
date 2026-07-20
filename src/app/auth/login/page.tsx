@@ -108,7 +108,7 @@ const Login = () => {
         <p className="text-center text-sm text-neutral-400">
           Do not have an Account?{" "}
           <Link
-            href="/auth/signup"
+            href="/auth/register"
             className="text-violet-400 hover:text-violet-300"
           >
             Sign Up

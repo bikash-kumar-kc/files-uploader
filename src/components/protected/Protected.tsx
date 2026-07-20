@@ -9,7 +9,7 @@ const Protected = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (!loading || !user?.id || !user?.isLoggedIn) {
-       router.push("/auth/login");
+      router.push("/auth/login");
     }
   }, [user, loading, router]);
 
@@ -18,7 +18,7 @@ const Protected = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (!user.id) {
-    return <p>User not found...</p>
+    return null;
   }
   return <>{children}</>;
 };
