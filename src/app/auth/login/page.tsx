@@ -2,23 +2,53 @@ import AuthCard from "@/src/components/auth/AuthCard";
 import AuthInput from "@/src/components/auth/AuthInput";
 import PasswordInput from "@/src/components/auth/PasswordInput";
 import { ISignInForm } from "@/src/types/AuthTypes";
-import { Mail, User } from "lucide-react";
+import { Mail } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useAuthContext } from "../../lib/auth-context/AuthContextProvider";
+import { useRouter } from "next/router";
+import apiclient from "../../lib/api-clients";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<ISignInForm>();
 
-  const password = watch("password");
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const onSubmit = (data) => {
-    console.log(data);
+  const { user, updateUserState } = useAuthContext();
+  const router = useRouter();
+
+
+  const onSubmit = async (data: ISignInForm) => {
+    setLoading(true);
+    try {
+      const response = await apiclient.login(data);
+      if (response.id && response.accessToken) {
+        const user = {
+          id: response.id,
+          email: response.email,
+          isLoggedIn: false,
+        };
+        updateUserState(user);
+        router.push("/");
+      }
+    } catch {
+      toast.error("Credentials are wrong !");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    if (user.id && user.isLoggedIn) {
+      router.push("/");
+    }
+  }, [user, router]);
 
   return (
     <AuthCard title="Login in your account" subtitle="Welcome, Again">
@@ -70,8 +100,9 @@ const Login = () => {
         <button
           type="submit"
           className="w-full h-12 rounded-xl bg-violet-600 text-white font-semibold hover:bg-violet-700 transition"
+          disabled={!!loading}
         >
-          Login
+          {loading ? "loading..." : "Log In"}
         </button>
 
         <p className="text-center text-sm text-neutral-400">
