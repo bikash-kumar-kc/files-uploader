@@ -1,5 +1,4 @@
 import Cookies from "js-cookie";
-import { headers } from "next/headers";
 
 type IMethodType = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 type IFetchOptions = {
@@ -11,6 +10,7 @@ type IFetchOptions = {
 interface IAuthData {
   email: string;
   password: string;
+  name?: string;
 }
 
 interface IUserType {
@@ -85,16 +85,21 @@ class ApiClient {
       },
     };
 
-    const response = await this.fetch<{ accessToken: string }>(
-      endpoint,
-      options,
-    );
+    const response = await this.fetch<{
+      accessToken: string;
+      id: string;
+      email: string;
+      name?: string;
+    }>(endpoint, options);
 
     if (!response?.accessToken) {
       throw new Error("Failed to generate access token");
     }
 
     return {
+      id: response.id,
+      email: response.email,
+      name: response?.name,
       accessToken: response.accessToken,
     };
   }
