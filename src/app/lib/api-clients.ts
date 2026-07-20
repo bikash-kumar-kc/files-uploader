@@ -117,8 +117,8 @@ class ApiClient {
     }
 
     return {
-      id: response,
-      email: response,
+      id: response.id,
+      email: response.email,
     };
   }
 }
