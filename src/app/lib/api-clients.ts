@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 type IMethodType = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 type IFetchOptions = {
   method?: IMethodType;
@@ -62,7 +64,34 @@ class ApiClient {
       id: response.id,
     };
   };
-  
+
+  async login(data: IAuthData, endpoint = "auth/login") {
+    const { password, email } = data;
+    if (!password?.trim() || !email?.trim()) {
+      throw new Error("Password or Email is required!");
+    }
+
+    const options = {
+      method: "POST" as IMethodType,
+      body: {
+        email,
+        password,
+      },
+    };
+
+    const response = await this.fetch<{ accessToken: string }>(
+      endpoint,
+      options,
+    );
+
+    if (!response?.accessToken) {
+      throw new Error("Failed to generate access token");
+    }
+
+    return {
+      accessToken: response.accessToken,
+    };
+  };
 }
 
 const apiclient = new ApiClient();
