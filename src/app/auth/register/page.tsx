@@ -32,6 +32,7 @@ const SignUp = () => {
       const response = await apiclient.register({
         email: data.email,
         password: data.password,
+        name: data.name,
       });
 
       if (response.id) {

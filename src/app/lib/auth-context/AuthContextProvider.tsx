@@ -1,3 +1,4 @@
+"use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import apiclient from "../api-clients";
 
@@ -45,23 +46,24 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     });
   };
 
-  const handleGenerateToken = async () => {
-    try {
-      await apiclient.getTokens();
-      handleGetUser();
-    } catch (error) {
-      if (error instanceof Error) {
-        setError(error.message);
-        return;
-      }
-      setError("Please, logged in !");
-    }
-  };
+  // const handleGenerateToken = async () => {
+  //   try {
+  //     await apiclient.getTokens();
+  //     handleGetUser();
+  //   } catch (error) {
+  //     if (error instanceof Error) {
+  //       setError(error.message);
+  //       return;
+  //     }
+  //     setError("Please, logged in !");
+  //   }
+  // };
 
   async function handleGetUser() {
     setLoading(true);
     try {
       const userResponse = await apiclient.getCurrentUser();
+      console.log(userResponse)
       if (!userResponse.id || !userResponse.email) {
         throw new Error();
       }
@@ -71,8 +73,9 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
         email: userResponse.email,
         isLoggedIn: true,
       });
-    } catch {
-      handleGenerateToken();
+    } catch (error) {
+      console.log(error);
+      // handleGenerateToken();
     } finally {
       setLoading(false);
     }

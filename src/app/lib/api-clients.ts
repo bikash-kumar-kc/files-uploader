@@ -1,3 +1,4 @@
+"use client";
 import Cookies from "js-cookie";
 
 type IMethodType = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -5,6 +6,7 @@ type IFetchOptions = {
   method?: IMethodType;
   body?: any;
   headers?: Record<string, string>;
+  credentials?: RequestCredentials;
 };
 
 interface IAuthData {
@@ -16,6 +18,7 @@ interface IAuthData {
 interface IUserType {
   id: string;
   email: string;
+  name: string;
 }
 
 interface IImageKitType {
@@ -29,23 +32,36 @@ const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 class ApiClient {
   private async fetch<T>(endpoint: string, options: IFetchOptions): Promise<T> {
-    const { method = "GET", body = {}, headers = {} } = options;
+    const {
+      method = "GET",
+      body = {},
+      headers = {},
+      credentials = "include",
+    } = options;
     const defaultHeaders = {
       "Content-Type": "application/json",
       ...headers,
     };
 
+    console.log(defaultHeaders);
+
     if (!BASE_URL || !BASE_URL?.trim()) {
       throw new Error("Failed to read base url !");
     }
 
-    const response = await fetch(`${BASE_URL}/${endpoint}`, {
+    const optionFinal = {
       method: method,
+      credentials: credentials,
       headers: {
         ...defaultHeaders,
       },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    };
+
+    if (method !== "GET") {
+      optionFinal.body = body ? JSON.stringify(body) : undefined;
+    }
+
+    const response = await fetch(`${BASE_URL}/${endpoint}`, { ...optionFinal });
 
     if (!response.ok) {
       throw new Error(await response.text());
@@ -55,7 +71,7 @@ class ApiClient {
   }
 
   async register(data: IAuthData, endpoint = "auths/register") {
-    const { email, password } = data;
+    const { email, password, name } = data;
     if (!email || !email?.trim() || !password || !password?.trim()) {
       throw new Error("Email or Password is missing");
     }
@@ -65,6 +81,7 @@ class ApiClient {
       body: {
         email: email?.trim(),
         password: password?.trim(),
+        name: name,
       },
     };
 
@@ -78,7 +95,7 @@ class ApiClient {
     };
   }
 
-  async login(data: IAuthData, endpoint = "auths/login") {
+  async login(data: IAuthData, endpoint = "auths/signin") {
     const { password, email } = data;
     if (!password?.trim() || !email?.trim()) {
       throw new Error("Password or Email is required!");
@@ -91,28 +108,24 @@ class ApiClient {
         password,
       },
     };
-
-    const response = await this.fetch<{
+    await this.fetch<{
       accessToken: string;
       id: string;
       email: string;
       name?: string;
     }>(endpoint, options);
 
-    if (!response?.accessToken) {
-      throw new Error("Failed to generate access token");
-    }
-
-    return {
-      id: response.id,
-      email: response.email,
-      name: response?.name,
-      accessToken: response.accessToken,
-    };
+    // return {
+    //   id: response.id,
+    //   email: response.email,
+    //   name: response?.name,
+    //   accessToken: response.accessToken,
+    // };
   }
 
-  async getCurrentUser(endpoint = "users") {
-    const accessToken = Cookies.get("accesstoken");
+  async getCurrentUser(endpoint = "users/user") {
+    const accessToken = Cookies.get("accessToken");
+    console.log("here...........");
     if (!accessToken) {
       throw new Error("Failed to AccessToken");
     }
@@ -120,10 +133,11 @@ class ApiClient {
     const options = {
       method: "GET" as IMethodType,
       headers: {
-        Authorization: `Bearer ${accessToken?.trim()}`,
+        authorization: `Bearer ${accessToken?.trim()}`,
       },
     };
     const response = await this.fetch<IUserType>(endpoint, options);
+    console.log(response);
     if (!response) {
       throw new Error("Failed to get Current User");
     }
@@ -131,12 +145,19 @@ class ApiClient {
     return {
       id: response.id,
       email: response.email,
+      name: response.name,
     };
   }
 
-  async generateAuthParams(endpoint = "/file/auth") {
+  async generateAuthParams(endpoint = "videoes/imagekitAuths") {
     try {
-      const options = {};
+      const accessToken = Cookies.get("accessToken");
+      const options = {
+        method: "GET" as IMethodType,
+        headers: {
+          authorization: `Bearer ${accessToken}`,
+        },
+      };
       const response = await this.fetch<IImageKitType>(endpoint, options);
       if (!response.token) {
         throw new Error("Failed to get Token");
@@ -148,6 +169,14 @@ class ApiClient {
     } catch (error) {
       throw error;
     }
+  }
+
+  async getTokens(endpoint = "auths/refresh") {
+    const options = {
+      credentials: "include" as RequestCredentials,
+    };
+    const response = await this.fetch<{ message: string }>(endpoint, options);
+    console.log(response?.message);
   }
 }
 

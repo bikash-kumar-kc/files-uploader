@@ -8,14 +8,14 @@ const Protected = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading || !user?.id || !user?.isLoggedIn) {
+    if (!user) {
       router.push("/auth/login");
     }
   }, [user, loading, router]);
 
-  if (loading) {
-    return <p>loading...</p>;
-  }
+  // if (loading) {
+  //   return <p>loading...</p>;
+  // }
 
   if (!user.id) {
     return null;

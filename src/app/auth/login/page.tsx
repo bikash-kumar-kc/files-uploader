@@ -27,17 +27,19 @@ const Login = () => {
   const onSubmit = async (data: ISignInForm) => {
     setLoading(true);
     try {
-      const response = await apiclient.login(data);
-      if (response.id && response.accessToken) {
-        const user = {
-          id: response.id,
-          email: response.email,
-          isLoggedIn: false,
-        };
-        updateUserState(user);
-        router.push("/");
-      }
-    } catch {
+       await apiclient.login(data);
+      // if (response.id && response.accessToken) {
+      //   const user = {
+      //     id: response.id,
+      //     email: response.email,
+      //     isLoggedIn: false,
+      //   };
+      //   updateUserState(user);
+      //   router.push("/");
+      // }
+      router.push("/")
+    } catch(error){
+      console.log(error)
       toast.error("Credentials are wrong !");
     } finally {
       setLoading(false);
