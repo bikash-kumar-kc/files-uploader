@@ -18,6 +18,13 @@ interface IUserType {
   email: string;
 }
 
+interface IImageKitType {
+  token: string;
+  expire: string;
+  signature: string;
+  publicKey: string;
+}
+
 const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 class ApiClient {
@@ -125,6 +132,22 @@ class ApiClient {
       id: response.id,
       email: response.email,
     };
+  }
+
+  async generateAuthParams(endpoint = "/file/auth") {
+    try {
+      const options = {};
+      const response = await this.fetch<IImageKitType>(endpoint, options);
+      if (!response.token) {
+        throw new Error("Failed to get Token");
+      }
+
+      return {
+        ...response,
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 }
 
