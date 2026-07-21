@@ -28,6 +28,14 @@ interface IImageKitType {
   publicKey: string;
 }
 
+interface IVideoUploadType {
+  userId: string;
+  url: string;
+  thumbnail: string;
+  title: string;
+  description: string;
+}
+
 const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 class ApiClient {
@@ -177,6 +185,25 @@ class ApiClient {
     };
     const response = await this.fetch<{ message: string }>(endpoint, options);
     console.log(response?.message);
+  }
+
+  async uploadVideo(data: IVideoUploadType, endpoint = "videoes") {
+    const accessToken = Cookies.get("accessToken");
+    const options = {
+      method: "POST" as IMethodType,
+      body: {
+        userId: data.userId,
+        title: data.title,
+        description: data.thumbnail,
+        videoLink: data.url,
+        thumbnail: data.thumbnail,
+      },
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+      },
+      Credential: "include" as RequestCredentials,
+    };
+    await this.fetch(endpoint as string, options);
   }
 }
 
