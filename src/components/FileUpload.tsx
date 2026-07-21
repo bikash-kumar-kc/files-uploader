@@ -45,11 +45,13 @@ const FileUploader = ({ onSuccess, onProgress, fileType }: IFileUploadType) => {
     if (!file || !validateFile(file)) return;
 
     const publicKey = process.env.NEXT_PUBLIC_PUBLIC_KEY;
-    if (!publicKey) {
-      throw new Error("Failed to get public key");
-    }
 
     try {
+      if (!publicKey) {
+        setError("Failed to get the public key !");
+        return;
+      }
+
       const authRes = await apiclient.generateAuthParams();
       const res = await upload({
         file,
@@ -95,10 +97,11 @@ const FileUploader = ({ onSuccess, onProgress, fileType }: IFileUploadType) => {
         type="file"
         accept={fileType === "video" ? "video/*" : "image/*"}
         onChange={handleFileChange}
+        className="border"
       />
 
       {uploading && <span>loading...</span>}
-      {error && <span>{error}</span>}
+      {error && <span className=" text-red-500 w-full">{error}</span>}
     </>
   );
 };
