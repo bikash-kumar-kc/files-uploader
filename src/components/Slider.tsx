@@ -2,7 +2,7 @@
 
 const Slider = ({ value }: { value: number }) => {
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full">
       {/* Track */}
       <div className="h-2 w-full rounded-full bg-zinc-800">
         {/* Filled progress */}
@@ -18,6 +18,7 @@ const Slider = ({ value }: { value: number }) => {
         min={0}
         max={100}
         value={value}
+        readOnly
         className="
           absolute inset-0 h-2 w-full appearance-none bg-transparent
 
