@@ -5,6 +5,7 @@ const layout = ({ children }: { children: ReactNode }) => {
   return (
     <div>
       <Protected>{children}</Protected>
+      {/* {children} */}
     </div>
   );
 };
