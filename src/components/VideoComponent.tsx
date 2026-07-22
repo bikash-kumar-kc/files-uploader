@@ -12,11 +12,11 @@ export default function VideoComponent({ video }: { video: IVideoType }) {
             style={{ aspectRatio: "9/16" }}
           >
             <Video
-              path={video.url}
+              src={"WIN_20260722_14_11_46_Pro_Itpb6dd3m.mp4"}
               transformation={[
                 {
-                  height: "1920",
-                  width: "1080",
+                  width: "540",
+                  height: "960",
                 },
               ]}
               controls={true}

@@ -198,9 +198,10 @@ class ApiClient {
       body: {
         userId: data.userId,
         title: data.title,
-        description: data.thumbnail,
+        description: data.description,
         videoLink: data.url,
-        thumbnail: data.thumbnail,
+        thumbnail: data.thumbnail ?? "thumbnail",
+        type: "video",
       },
       headers: {
         authorization: `Bearer ${accessToken}`,

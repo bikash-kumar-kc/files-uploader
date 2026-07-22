@@ -1,14 +1,18 @@
-interface VideoFeedProps {
-  videos: IVideoType[];
-}
-
 import VideoComponent from "@/src/components/VideoComponent";
 import { IVideoType } from "@/src/types/VideoType";
 import apiclient from "../../lib/api-clients";
 
+interface VideoFeedProps {
+  videos: IVideoType[];
+}
+
 export default async function page() {
   try {
-    const videoes = await apiclient.getVideoes();
+    const response = await fetch("http://localhost:5000/videoes");
+    if (!response.ok) {
+      throw new Error("Failed to get videoes...");
+    }
+    const videoes: IVideoType[] = await response.json();
     return <VideoFeed videos={videoes} />;
   } catch (error) {
     const errormessage =
