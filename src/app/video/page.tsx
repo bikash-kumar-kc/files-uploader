@@ -4,9 +4,7 @@ import FileUploader from "@/src/components/FileUpload";
 import Slider from "@/src/components/Slider";
 import {
   ChangeEvent,
-  ChangeEventHandler,
   FormEvent,
-  SubmitEventHandler,
   useState,
 } from "react";
 import { toast } from "react-toastify";
@@ -45,12 +43,7 @@ const UploadFileForm = () => {
     e.preventDefault();
     setLoading(true);
     console.log(fileInfo);
-    if (
-      !fileInfo.url ||
-      !fileInfo.title ||
-      !fileInfo.thumbnail ||
-      !fileInfo.description
-    ) {
+    if (!fileInfo.url || !fileInfo.title || !fileInfo.description) {
       setError((prevs) => ({
         ...prevs,
         title: fileInfo.title ? prevs.title : "title is required",
