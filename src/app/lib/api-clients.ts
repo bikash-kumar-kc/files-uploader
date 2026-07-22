@@ -70,12 +70,12 @@ class ApiClient {
     }
 
     const response = await fetch(`${BASE_URL}/${endpoint}`, { ...optionFinal });
-
     if (!response.ok) {
       throw new Error(await response.text());
     }
 
-    return await response.json();
+    const data = await response.json();
+    return data;
   }
 
   async register(data: IAuthData, endpoint = "auths/register") {
@@ -181,10 +181,14 @@ class ApiClient {
 
   async getTokens(endpoint = "auths/refresh") {
     const options = {
+      methods:"GET",
       credentials: "include" as RequestCredentials,
     };
-    const response = await this.fetch<{ message: string }>(endpoint, options);
-    console.log(response?.message);
+    const response = await this.fetch<Omit<IUserType, "name">>(
+      endpoint,
+      options,
+    );
+    return response;
   }
 
   async uploadVideo(data: IVideoUploadType, endpoint = "videoes") {
