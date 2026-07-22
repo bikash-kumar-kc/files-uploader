@@ -181,7 +181,7 @@ class ApiClient {
 
   async getTokens(endpoint = "auths/refresh") {
     const options = {
-      methods:"GET",
+      method: "GET" as IMethodType,
       credentials: "include" as RequestCredentials,
     };
     const response = await this.fetch<Omit<IUserType, "name">>(
@@ -208,6 +208,18 @@ class ApiClient {
       Credential: "include" as RequestCredentials,
     };
     await this.fetch(endpoint as string, options);
+  }
+
+  async getVideoes(endpoint = "videoes") {
+    const options = {
+      method: "GET" as IMethodType,
+    };
+
+    const response = await this.fetch<
+      { id: string; url: string; title: string; description: string }[]
+    >(endpoint, options);
+
+    return response;
   }
 }
 
