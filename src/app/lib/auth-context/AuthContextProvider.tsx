@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import apiclient from "../api-clients";
+import { toast } from "react-toastify";
 
 type IUserAuthType = {
   id: string;
@@ -23,7 +24,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     isLoggedIn: false,
   });
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState<string>("");
 
@@ -46,27 +47,28 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     });
   };
 
-  // const handleGenerateToken = async () => {
-  //   try {
-  //     await apiclient.getTokens();
-  //     handleGetUser();
-  //   } catch (error) {
-  //     if (error instanceof Error) {
-  //       setError(error.message);
-  //       return;
-  //     }
-  //     setError("Please, logged in !");
-  //   }
-  // };
+  const handleGenerateToken = async () => {
+    try {
+      const response: { id: string; email: string } =
+        await apiclient.getTokens();
+      setUser({
+        id: response.id,
+        email: response.email,
+        isLoggedIn: true,
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+        return;
+      }
+      setError("Please, logged in !");
+    }
+  };
 
   async function handleGetUser() {
     setLoading(true);
     try {
       const userResponse = await apiclient.getCurrentUser();
-      console.log(userResponse)
-      if (!userResponse.id || !userResponse.email) {
-        throw new Error();
-      }
 
       handleUpdateUserState({
         id: userResponse.id,
@@ -75,7 +77,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
       });
     } catch (error) {
       console.log(error);
-      // handleGenerateToken();
+      await handleGenerateToken();
     } finally {
       setLoading(false);
     }
