@@ -140,7 +140,7 @@ const UploadFileForm = () => {
           <FileUploader
             onSuccess={handleFileUploadSuccess}
             onProgress={handleProgressStatus}
-            fileType="image"
+            fileType="video"
             success={!!success}
           />
           <Slider value={progressPer} />
