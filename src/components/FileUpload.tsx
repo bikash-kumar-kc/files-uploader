@@ -35,11 +35,12 @@ const FileUploader = ({
     if (fileType === "video") {
       if (!file.type.startsWith("video/")) {
         setError("Please upload a valid video file");
+        return false;
       }
-      return false;
+      return true;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 100 * 1024 * 1024) {
       setError("File size must be less than 10 mb");
       return false;
     }
